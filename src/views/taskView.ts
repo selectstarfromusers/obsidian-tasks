@@ -96,7 +96,7 @@ export class TaskView extends ItemView {
     this.renderView(contentArea);
 
     // React to data changes (debounced to avoid re-render storms)
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let debounceTimer: number | null = null;
     this.store.onChange(() => {
       if (debounceTimer) activeWindow.clearTimeout(debounceTimer);
       debounceTimer = activeWindow.setTimeout(() => {

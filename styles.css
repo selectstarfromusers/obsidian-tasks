@@ -306,7 +306,7 @@
    COMPLETION ANIMATION
    ============================================================ */
 .ot-task-row.completing .ot-action {
-  text-decoration: line-through;
+  text-decoration-line: line-through;
   text-decoration-color: var(--text-muted);
 }
 

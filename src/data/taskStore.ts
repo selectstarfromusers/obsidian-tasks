@@ -7,6 +7,7 @@ import {
   TasksPluginSettings,
   TaskFrontmatter,
 } from "../types";
+import { getMarkdownFilesInFolder } from "./folderScan";
 
 type ChangeCallback = () => void;
 
@@ -89,10 +90,7 @@ export class TaskStore {
     const folder = settings.taskFolder;
     const bucketProp = settings.bucketProperty.toLowerCase();
 
-    const allFiles = this.app.vault.getFiles();
-    const taskFiles = allFiles.filter(
-      (f) => f.path.startsWith(folder + "/") && f.extension === "md"
-    );
+    const taskFiles = getMarkdownFilesInFolder(this.app, folder);
 
     const tasks: TaskItem[] = [];
 

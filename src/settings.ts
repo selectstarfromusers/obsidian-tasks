@@ -1,5 +1,6 @@
-import { App, Notice, Plugin, PluginSettingTab, Setting, TFile } from "obsidian";
+import { App, Notice, Plugin, PluginSettingTab, Setting } from "obsidian";
 import { TasksPluginSettings, BucketConfig, DEFAULT_SETTINGS } from "./types";
+import { getMarkdownFilesInFolder } from "./data/folderScan";
 
 type TasksPlugin = Plugin & {
   settings: TasksPluginSettings;
@@ -141,7 +142,7 @@ export class TasksSettingTab extends PluginSettingTab {
       const delBtn = row.createEl("button", { text: "\u00d7" });
       delBtn.setAttribute("aria-label", "Delete bucket");
       let confirmPending = false;
-      let confirmTimeout: ReturnType<typeof setTimeout> | null = null;
+      let confirmTimeout: number | null = null;
       delBtn.addEventListener("click", () => {
         if (!confirmPending) {
           const taskCount = this.countTasksInBucket(bucket);
@@ -355,9 +356,7 @@ export class TasksSettingTab extends PluginSettingTab {
   private countTasksInBucket(bucket: BucketConfig): number {
     const folder = this.plugin.settings.taskFolder;
     const property = this.plugin.settings.bucketProperty;
-    const files = this.app.vault.getFiles().filter(
-      (f: TFile) => f.path.startsWith(folder + "/") && f.extension === "md"
-    );
+    const files = getMarkdownFilesInFolder(this.app, folder);
     let count = 0;
     for (const file of files) {
       const cache = this.app.metadataCache.getFileCache(file);

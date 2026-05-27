@@ -1,5 +1,6 @@
 import { App, TFile, CachedMetadata, EventRef } from "obsidian";
 import { TasksPluginSettings, TaskFrontmatter } from "../types";
+import { getMarkdownFilesInFolder } from "./folderScan";
 
 interface TrackedTask {
   text: string;
@@ -122,9 +123,7 @@ export class InlineTaskWatcher {
 
   private findStubsForSource(sourceFile: TFile): TFile[] {
     const s = this.settings();
-    const folder = s.taskFolder;
-    return this.app.vault.getFiles().filter((f) => {
-      if (!f.path.startsWith(folder + "/") || f.extension !== "md") return false;
+    return getMarkdownFilesInFolder(this.app, s.taskFolder).filter((f) => {
       const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as TaskFrontmatter | undefined;
       return fm?.source === "inline" && fm?.source_file === sourceFile.path;
     });
