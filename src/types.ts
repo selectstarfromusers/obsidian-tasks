@@ -88,3 +88,29 @@ export const TASKS_VIEW_TYPE = "minimal-task-board-view";
 
 /** CSS class prefix */
 export const CLS = "ot";
+
+/**
+ * Frontmatter shape for a stub file managed by this plugin.
+ *
+ * Obsidian's MetadataCache.frontmatter is typed as Record<string, any>, which
+ * triggers no-unsafe-* lint warnings on every property access. We narrow it to
+ * this interface so reads are type-checked.
+ *
+ * All fields are optional because user-edited frontmatter is best-effort.
+ * Dynamic bucket/group properties (whose key comes from settings) are captured
+ * by the index signature.
+ */
+export interface TaskFrontmatter {
+  action?: string;
+  source?: string;
+  source_file?: string;
+  source_line?: number;
+  source_note?: string;
+  date?: string;
+  deadline?: string;
+  done?: boolean;
+  sort_order?: number;
+  type?: string;
+  /** Catch-all for the configurable bucketProperty / secondaryGroupProperty. */
+  [key: string]: unknown;
+}

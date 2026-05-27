@@ -48,21 +48,21 @@ export class CheckboxHandler {
 
     // Step 2: fill the circle after 300ms
     timeouts.push(
-      window.setTimeout(() => {
+      activeWindow.setTimeout(() => {
         checkbox?.classList.add("checked");
       }, 300)
     );
 
     // Step 3: height collapse after 1500ms
     timeouts.push(
-      window.setTimeout(() => {
+      activeWindow.setTimeout(() => {
         rowElement.classList.add("done");
       }, 1500)
     );
 
     // Step 4: write frontmatter after 1700ms
     timeouts.push(
-      window.setTimeout(() => {
+      activeWindow.setTimeout(() => {
         this.pendingTimeouts.delete(key);
         void this.callbacks.onToggleDone(task.file).then(() => {
           // Signal animation end so the view can resume re-renders
@@ -87,7 +87,7 @@ export class CheckboxHandler {
     const timeouts = this.pendingTimeouts.get(key);
     if (timeouts) {
       for (const id of timeouts) {
-        window.clearTimeout(id);
+        activeWindow.clearTimeout(id);
       }
       this.pendingTimeouts.delete(key);
     }

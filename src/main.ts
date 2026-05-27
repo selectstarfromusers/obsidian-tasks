@@ -129,7 +129,7 @@ export default class TasksPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    const loaded = await this.loadData();
+    const loaded = (await this.loadData()) as Partial<TasksPluginSettings> | null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
     if (loaded?.display) {
       this.settings.display = Object.assign(

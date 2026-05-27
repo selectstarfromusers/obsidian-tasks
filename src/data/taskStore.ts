@@ -5,13 +5,14 @@ import {
   BucketGroup,
   SubGroup,
   TasksPluginSettings,
+  TaskFrontmatter,
 } from "../types";
 
 type ChangeCallback = () => void;
 
-function stripWikilinks(value: string | undefined | null): string {
-  if (!value) return "";
-  return String(value).replace(/^\[\[/, "").replace(/\]\]$/, "");
+function stripWikilinks(value: unknown): string {
+  if (typeof value !== "string" || !value) return "";
+  return value.replace(/^\[\[/, "").replace(/\]\]$/, "");
 }
 
 export class TaskStore {
@@ -100,17 +101,17 @@ export class TaskStore {
 
     for (const file of taskFiles) {
       const cache = this.app.metadataCache.getFileCache(file);
-      const fm = cache?.frontmatter;
+      const fm = cache?.frontmatter as TaskFrontmatter | undefined;
       if (!fm || fm.type !== "task") continue;
 
       // P1: Property name normalization — read bucket with lowercase key
       tasks.push({
         file,
-        action: fm.action ?? "",
-        account: stripWikilinks(fm.account),
-        bucket: fm[bucketProp] ?? "",
-        source: fm.source ?? "",
-        sourceNote: stripWikilinks(fm.source_note),
+        action: typeof fm.action === "string" ? fm.action : "",
+        account: stripWikilinks(typeof fm.account === "string" ? fm.account : ""),
+        bucket: typeof fm[bucketProp] === "string" ? (fm[bucketProp] as string) : "",
+        source: typeof fm.source === "string" ? fm.source : "",
+        sourceNote: stripWikilinks(typeof fm.source_note === "string" ? fm.source_note : ""),
         date: fm.date ? String(fm.date) : "",
         deadline: fm.deadline ? String(fm.deadline) : "",
         done: fm.done === true,
@@ -253,7 +254,7 @@ export class TaskStore {
     const newIndex = new Map<string, Set<string>>();
     for (const task of this.tasks) {
       const cache = this.app.metadataCache.getFileCache(task.file);
-      const fm = cache?.frontmatter;
+      const fm = cache?.frontmatter as TaskFrontmatter | undefined;
       const sourceFile = fm?.source_file;
       if (sourceFile && typeof sourceFile === "string") {
         if (!newIndex.has(sourceFile)) {
@@ -266,21 +267,23 @@ export class TaskStore {
   }
 
   async toggleDone(file: TFile): Promise<void> {
-    await this.app.fileManager.processFrontMatter(file, (fm) => {
+    await this.app.fileManager.processFrontMatter(file, (rawFm: Record<string, unknown>) => {
+      const fm = rawFm as TaskFrontmatter;
       fm.done = !fm.done;
     });
   }
 
   async toggleDoneWithSync(file: TFile): Promise<void> {
     let newDone = false;
-    await this.app.fileManager.processFrontMatter(file, (fm) => {
+    await this.app.fileManager.processFrontMatter(file, (rawFm: Record<string, unknown>) => {
+      const fm = rawFm as TaskFrontmatter;
       fm.done = !fm.done;
       newDone = fm.done;
     });
 
     // Sync checkbox back to the source note for inline tasks
     const cache = this.app.metadataCache.getFileCache(file);
-    const fm = cache?.frontmatter;
+    const fm = cache?.frontmatter as TaskFrontmatter | undefined;
     if (fm?.source === "inline" && fm?.source_file) {
       const sourceFile = this.app.vault.getAbstractFileByPath(fm.source_file);
       if (sourceFile instanceof TFile) {
@@ -304,13 +307,15 @@ export class TaskStore {
   async moveToBucket(file: TFile, bucketName: string): Promise<void> {
     const settings = this.getSettings();
     // P1: Normalize property name to lowercase
-    await this.app.fileManager.processFrontMatter(file, (fm) => {
+    await this.app.fileManager.processFrontMatter(file, (rawFm: Record<string, unknown>) => {
+      const fm = rawFm as TaskFrontmatter;
       fm[settings.bucketProperty.toLowerCase()] = bucketName;
     });
   }
 
   async reorder(file: TFile, newSortOrder: number): Promise<void> {
-    await this.app.fileManager.processFrontMatter(file, (fm) => {
+    await this.app.fileManager.processFrontMatter(file, (rawFm: Record<string, unknown>) => {
+      const fm = rawFm as TaskFrontmatter;
       fm.sort_order = newSortOrder;
     });
   }

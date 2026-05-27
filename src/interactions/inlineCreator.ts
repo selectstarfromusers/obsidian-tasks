@@ -29,11 +29,11 @@ export class InlineCreator {
     }
 
     const s = this.settings();
-    const wrapper = document.createElement("div");
+    const wrapper = createDiv();
     wrapper.className = `${CLS}-inline-input-wrapper`;
 
     // Action text input
-    const actionInput = document.createElement("input");
+    const actionInput = createEl("input");
     actionInput.type = "text";
     actionInput.className = `${CLS}-inline-input`;
     actionInput.placeholder = "Task description...";
@@ -43,7 +43,7 @@ export class InlineCreator {
     const groupProp = s.secondaryGroupProperty;
     const datalistId = `${CLS}-group-suggestions-${Date.now()}`;
 
-    const groupInput = document.createElement("input");
+    const groupInput = createEl("input");
     groupInput.type = "text";
     groupInput.className = `${CLS}-inline-input ${CLS}-inline-group-input`;
     groupInput.placeholder = `${groupProp}...`;
@@ -51,10 +51,10 @@ export class InlineCreator {
     wrapper.appendChild(groupInput);
 
     // Datalist for autocomplete suggestions
-    const datalist = document.createElement("datalist");
+    const datalist = createEl("datalist");
     datalist.id = datalistId;
     for (const value of existingGroups) {
-      const option = document.createElement("option");
+      const option = createEl("option");
       option.value = value;
       datalist.appendChild(option);
     }
@@ -90,8 +90,8 @@ export class InlineCreator {
 
     // Blur handler — remove wrapper if both inputs are empty after a short delay
     const handleBlur = () => {
-      setTimeout(() => {
-        const activeEl = document.activeElement;
+      activeWindow.setTimeout(() => {
+        const activeEl = activeDocument.activeElement;
         if (
           activeEl !== actionInput &&
           activeEl !== groupInput &&

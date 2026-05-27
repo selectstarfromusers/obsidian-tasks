@@ -1,5 +1,5 @@
 import { App, TFile, CachedMetadata, EventRef } from "obsidian";
-import { TasksPluginSettings } from "../types";
+import { TasksPluginSettings, TaskFrontmatter } from "../types";
 
 interface TrackedTask {
   text: string;
@@ -44,7 +44,7 @@ export class InlineTaskWatcher {
 
   private markRecentlyWritten(path: string): void {
     this.recentlyWritten.add(path);
-    setTimeout(() => {
+    activeWindow.setTimeout(() => {
       this.recentlyWritten.delete(path);
     }, 500);
   }
@@ -90,10 +90,16 @@ export class InlineTaskWatcher {
     const lines = content.split("\n");
     const tasks: TrackedTask[] = [];
 
+    // Build a regex from the configured tag so a user-overridden tag is honored.
+    const escapedTag = tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const taskLineRe = new RegExp(
+      `^[\\s]*-\\s+\\[([ xX])\\]\\s+(.+?)(?:\\s+#${escapedTag})\\s*$`
+    );
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      // Match: - [ ] text #task
-      const match = line.match(/^[\s]*-\s+\[([ xX])\]\s+(.+?)(?:\s+#task)\s*$/);
+      // Match: - [ ] text #<tag>
+      const match = line.match(taskLineRe);
       if (match) {
         const done = match[1].toLowerCase() === "x";
         let text = match[2].trim();
@@ -119,7 +125,7 @@ export class InlineTaskWatcher {
     const folder = s.taskFolder;
     return this.app.vault.getFiles().filter((f) => {
       if (!f.path.startsWith(folder + "/") || f.extension !== "md") return false;
-      const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
+      const fm = this.app.metadataCache.getFileCache(f)?.frontmatter as TaskFrontmatter | undefined;
       return fm?.source === "inline" && fm?.source_file === sourceFile.path;
     });
   }
@@ -132,7 +138,7 @@ export class InlineTaskWatcher {
     // Build a map of existing stubs by source_line
     const stubByLine = new Map<number, TFile>();
     for (const stub of existingStubs) {
-      const fm = this.app.metadataCache.getFileCache(stub)?.frontmatter;
+      const fm = this.app.metadataCache.getFileCache(stub)?.frontmatter as TaskFrontmatter | undefined;
       const line = fm?.source_line;
       if (typeof line === "number") {
         stubByLine.set(line, stub);
@@ -150,7 +156,7 @@ export class InlineTaskWatcher {
       if (!stub) {
         stub = existingStubs.find((s) => {
           if (matchedStubs.has(s.path)) return false;
-          const fm = this.app.metadataCache.getFileCache(s)?.frontmatter;
+          const fm = this.app.metadataCache.getFileCache(s)?.frontmatter as TaskFrontmatter | undefined;
           return fm?.action === task.text || fm?.source_line === task.lineNum;
         });
       }
@@ -173,8 +179,8 @@ export class InlineTaskWatcher {
     }
   }
 
-  private async updateStub(stub: TFile, task: TrackedTask, sourceFile: TFile): Promise<void> {
-    const fm = this.app.metadataCache.getFileCache(stub)?.frontmatter;
+  private async updateStub(stub: TFile, task: TrackedTask, _sourceFile: TFile): Promise<void> {
+    const fm = this.app.metadataCache.getFileCache(stub)?.frontmatter as TaskFrontmatter | undefined;
     if (!fm) return;
 
     const s = this.settings();
@@ -189,7 +195,8 @@ export class InlineTaskWatcher {
     if (!needsUpdate) return;
 
     this.markRecentlyWritten(stub.path);
-    await this.app.fileManager.processFrontMatter(stub, (frontmatter) => {
+    await this.app.fileManager.processFrontMatter(stub, (rawFm: Record<string, unknown>) => {
+      const frontmatter = rawFm as TaskFrontmatter;
       frontmatter.action = task.text;
       frontmatter.done = task.done;
       frontmatter.source_line = task.lineNum;
@@ -238,11 +245,12 @@ export class InlineTaskWatcher {
     const groupProp = s.secondaryGroupProperty;
     let groupValue = task.secondaryValue;
     if (!groupValue) {
-      const sourceFm = this.app.metadataCache.getFileCache(sourceFile)?.frontmatter;
+      const sourceFm = this.app.metadataCache.getFileCache(sourceFile)?.frontmatter as TaskFrontmatter | undefined;
       const fmValue = sourceFm?.[groupProp];
-      groupValue = fmValue
-        ? String(fmValue).replace(/\[\[|\]\]/g, "")
-        : "";
+      groupValue =
+        typeof fmValue === "string" && fmValue
+          ? fmValue.replace(/\[\[|\]\]/g, "")
+          : "";
     }
 
     const defaultBucket = s.buckets.find((b) => b.id === s.defaultBucketId)?.name ?? "";
@@ -279,7 +287,7 @@ export class InlineTaskWatcher {
    */
   async syncDoneToSource(stubFile: TFile, done: boolean): Promise<void> {
     const cache = this.app.metadataCache.getFileCache(stubFile);
-    const fm = cache?.frontmatter;
+    const fm = cache?.frontmatter as TaskFrontmatter | undefined;
     if (!fm?.source_file || fm.source !== "inline") return;
 
     const sourceFile = this.app.vault.getAbstractFileByPath(fm.source_file);

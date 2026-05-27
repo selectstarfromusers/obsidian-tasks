@@ -44,13 +44,13 @@ export class DragManager {
     const targetRow = this.findNearestRow(rows, event.clientY);
 
     if (targetRow) {
-      this.dropIndicator = document.createElement("div");
+      this.dropIndicator = createDiv();
       this.dropIndicator.className = `${CLS}-drop-indicator`;
       targetRow.parentElement?.insertBefore(this.dropIndicator, targetRow);
     } else if (rows.length > 0) {
       // Cursor is below all rows — place indicator after the last row
       const lastRow = rows[rows.length - 1];
-      this.dropIndicator = document.createElement("div");
+      this.dropIndicator = createDiv();
       this.dropIndicator.className = `${CLS}-drop-indicator`;
       lastRow.parentElement?.insertBefore(
         this.dropIndicator,
@@ -89,7 +89,7 @@ export class DragManager {
     );
     if (accountGroup && this.callbacks.onMoveToGroup) {
       const newGroup = accountGroup.dataset.account;
-      const sourceRow = document.querySelector<HTMLElement>(
+      const sourceRow = activeDocument.querySelector<HTMLElement>(
         `.${CLS}-task-row[data-path="${this.draggedTask.file.path}"]`
       );
       const sourceGroup = sourceRow
@@ -194,7 +194,7 @@ export class DragManager {
       this.dropIndicator = null;
     }
     // Also clean up any orphaned indicators in the DOM
-    document
+    activeDocument
       .querySelectorAll(`.${CLS}-drop-indicator`)
       .forEach((el) => el.remove());
   }
@@ -202,10 +202,10 @@ export class DragManager {
   private cleanup(): void {
     this.removeDropIndicator();
 
-    document
+    activeDocument
       .querySelectorAll(".dragging")
       .forEach((el) => el.classList.remove("dragging"));
-    document
+    activeDocument
       .querySelectorAll(".drag-over")
       .forEach((el) => el.classList.remove("drag-over"));
   }

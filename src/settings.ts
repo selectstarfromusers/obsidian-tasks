@@ -147,13 +147,13 @@ export class TasksSettingTab extends PluginSettingTab {
           const taskCount = this.countTasksInBucket(bucket);
           delBtn.textContent = `Confirm? (${taskCount} task${taskCount !== 1 ? "s" : ""})`;
           confirmPending = true;
-          confirmTimeout = setTimeout(() => {
+          confirmTimeout = activeWindow.setTimeout(() => {
             delBtn.textContent = "\u00d7";
             confirmPending = false;
           }, 3000);
           return;
         }
-        if (confirmTimeout) clearTimeout(confirmTimeout);
+        if (confirmTimeout) activeWindow.clearTimeout(confirmTimeout);
         this.plugin.settings.buckets.splice(index, 1);
         this.plugin.settings.buckets.forEach((b, i) => (b.sortOrder = i));
         if (this.plugin.settings.defaultBucketId === bucket.id) {

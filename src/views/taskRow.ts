@@ -29,12 +29,12 @@ function formatDeadline(deadline: string): string {
 }
 
 function createCheckboxSvg(done: boolean): SVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const svg = createSvg("svg");
   svg.setAttribute("width", "18");
   svg.setAttribute("height", "18");
   svg.setAttribute("viewBox", "0 0 18 18");
 
-  const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  const rect = createSvg("rect");
   rect.setAttribute("x", "1");
   rect.setAttribute("y", "1");
   rect.setAttribute("width", "16");
@@ -47,7 +47,7 @@ function createCheckboxSvg(done: boolean): SVGElement {
   svg.appendChild(rect);
 
   if (done) {
-    const check = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const check = createSvg("path");
     check.setAttribute("d", "M5.5 9.5l2 2 5-5");
     check.setAttribute("stroke", "var(--background-primary, #fff)");
     check.setAttribute("stroke-width", "1.5");
@@ -65,7 +65,7 @@ export function createTaskRow(
   display: DisplayConfig,
   callbacks: TaskRowCallbacks
 ): HTMLElement {
-  const row = document.createElement("div");
+  const row = createDiv();
   row.className = `${CLS}-task-row`;
   row.draggable = true;
   row.dataset.path = task.file.path;
@@ -82,13 +82,13 @@ export function createTaskRow(
   }
 
   // Drag handle
-  const handle = document.createElement("div");
+  const handle = createDiv();
   handle.className = `${CLS}-drag-handle`;
   handle.textContent = "\u{2817}";
   row.appendChild(handle);
 
   // Checkbox
-  const checkbox = document.createElement("div");
+  const checkbox = createDiv();
   checkbox.className = `${CLS}-checkbox`;
   checkbox.setAttribute("role", "checkbox");
   checkbox.setAttribute("aria-checked", String(task.done));
@@ -101,18 +101,17 @@ export function createTaskRow(
   row.appendChild(checkbox);
 
   // Content
-  const content = document.createElement("div");
+  const content = createDiv();
   content.className = `${CLS}-content`;
 
   // Action text + source icon on same line
-  const actionLine = document.createElement("span");
+  const actionLine = createSpan();
   actionLine.className = `${CLS}-action`;
 
-  const actionText = document.createTextNode(task.action);
-  actionLine.appendChild(actionText);
+  actionLine.appendText(task.action);
 
   if (display.showSourceIcon && task.source && SOURCE_ICONS[task.source]) {
-    const icon = document.createElement("span");
+    const icon = createSpan();
     icon.className = `${CLS}-source-icon`;
     icon.textContent = ` ${SOURCE_ICONS[task.source]}`;
     actionLine.appendChild(icon);
@@ -133,7 +132,7 @@ export function createTaskRow(
   }
 
   if (metaParts.length > 0) {
-    const meta = document.createElement("span");
+    const meta = createSpan();
     meta.className = `${CLS}-meta`;
     meta.textContent = metaParts.join(" \u{2022} ");
     content.appendChild(meta);

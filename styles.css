@@ -212,14 +212,16 @@
 /* ============================================================
    TASK ROW — frameless
    ============================================================ */
-.ot-task-row {
+.ot-view .ot-task-row {
   display: flex;
   align-items: flex-start;
-  padding: 4px 10px 4px 16px !important;
+  padding: 4px 10px 4px 16px;
   gap: 6px;
   border-bottom: 1px solid rgba(var(--background-modifier-border-rgb, 0, 0, 0), 0.03);
   transition: opacity 300ms ease, height 200ms ease;
   overflow: visible;
+  /* Enable long-press context menu on mobile (merged from duplicate selector at line 502) */
+  -webkit-touch-callout: default;
 }
 
 .ot-task-row:last-child {
@@ -313,9 +315,9 @@
   transition: opacity 300ms ease;
 }
 
-.ot-task-row.done {
+.ot-view .ot-task-row.done {
   opacity: 0;
-  height: 0 !important;
+  height: 0;
   padding-top: 0;
   padding-bottom: 0;
   border-bottom: none;
@@ -486,7 +488,7 @@
   padding: 0 3px;
   border-radius: 10px;
   background: var(--color-red, #e03e3e);
-  color: #fff;
+  color: #ffffff;
   font-size: 8px;
   font-weight: 700;
   line-height: 10px;
@@ -498,24 +500,17 @@
 /* ============================================================
    MOBILE IMPROVEMENTS
    ============================================================ */
-/* Enable long-press context menu on mobile */
-.ot-task-row {
-  -webkit-touch-callout: default;
-}
-
+/* Mobile touch targets — coarse pointer = touch device */
 @media (pointer: coarse) {
-  .ot-task-row {
+  .ot-view .ot-task-row {
     min-height: 44px;
     align-items: center;
-    padding: 8px 10px 8px 12px !important;
+    padding: 8px 10px 8px 12px;
   }
 
-  .ot-drag-handle {
-    display: none !important;
-  }
-
-  .ot-task-row:hover .ot-drag-handle {
-    display: none !important;
+  .ot-view .ot-drag-handle,
+  .ot-view .ot-task-row:hover .ot-drag-handle {
+    display: none;
   }
 
   .ot-checkbox {

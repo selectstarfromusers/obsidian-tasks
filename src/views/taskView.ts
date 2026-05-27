@@ -98,8 +98,8 @@ export class TaskView extends ItemView {
     // React to data changes (debounced to avoid re-render storms)
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     this.store.onChange(() => {
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
+      if (debounceTimer) activeWindow.clearTimeout(debounceTimer);
+      debounceTimer = activeWindow.setTimeout(() => {
         // P0: Skip re-render while checkbox animation is in progress
         if (this.animating) return;
         this.renderView(contentArea);
@@ -137,21 +137,21 @@ export class TaskView extends ItemView {
         this.boardRenderer.destroy();
         this.boardRenderer = null;
       }
-      const emptyState = document.createElement("div");
+      const emptyState = createDiv();
       emptyState.className = `${CLS}-empty-state`;
-      const iconEl = document.createElement("div");
+      const iconEl = createDiv();
       iconEl.className = `${CLS}-empty-icon`;
       iconEl.textContent = "\u2610";
       emptyState.appendChild(iconEl);
-      const titleEl = document.createElement("div");
+      const titleEl = createDiv();
       titleEl.className = `${CLS}-empty-title`;
       titleEl.textContent = "No tasks yet";
       emptyState.appendChild(titleEl);
-      const hint1 = document.createElement("div");
+      const hint1 = createDiv();
       hint1.className = `${CLS}-empty-hint`;
       hint1.textContent = "Add #task to any checkbox in your notes to see it here.";
       emptyState.appendChild(hint1);
-      const hint2 = document.createElement("div");
+      const hint2 = createDiv();
       hint2.className = `${CLS}-empty-hint`;
       hint2.textContent = "Example: - [ ] send report [[project alpha]] #task";
       emptyState.appendChild(hint2);
@@ -227,7 +227,7 @@ export class TaskView extends ItemView {
           this.animating = true;
           this.checkboxHandler.handleToggle(task, row);
           // The checkbox handler uses a 1700ms delay; set a timeout to clear the flag
-          setTimeout(() => {
+          activeWindow.setTimeout(() => {
             this.animating = false;
           }, 1800);
         }

@@ -15,20 +15,20 @@ export function createBucket(
   collapsible: boolean,
   callbacks: BucketCallbacks
 ): HTMLElement {
-  const bucket = document.createElement("div");
+  const bucket = createDiv();
   bucket.className = `${CLS}-bucket`;
   bucket.dataset.bucket = group.bucket.name;
 
   // Header
-  const header = document.createElement("div");
+  const header = createDiv();
   header.className = `${CLS}-bucket-header`;
 
-  const name = document.createElement("span");
+  const name = createSpan();
   name.className = `${CLS}-bucket-name`;
   name.textContent = group.bucket.name;
   header.appendChild(name);
 
-  const count = document.createElement("span");
+  const count = createSpan();
   count.className = `${CLS}-bucket-count`;
   count.textContent = String(group.totalCount);
   header.appendChild(count);
@@ -36,7 +36,7 @@ export function createBucket(
   bucket.appendChild(header);
 
   // Tasks container
-  const tasksContainer = document.createElement("div");
+  const tasksContainer = createDiv();
   tasksContainer.className = `${CLS}-bucket-tasks`;
 
   if (secondaryGrouping) {
@@ -67,7 +67,7 @@ export function createBucket(
   bucket.appendChild(tasksContainer);
 
   // Add task button
-  const addBtn = document.createElement("div");
+  const addBtn = createDiv();
   addBtn.className = `${CLS}-bucket-add`;
   addBtn.textContent = "Add a task";
   addBtn.addEventListener("click", () => {

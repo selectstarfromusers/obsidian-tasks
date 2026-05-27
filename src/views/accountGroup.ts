@@ -8,13 +8,13 @@ export function createAccountGroup(
   callbacks: TaskRowCallbacks,
   collapsible: boolean
 ): HTMLElement {
-  const group = document.createElement("div");
+  const group = createDiv();
   group.className = `${CLS}-account-group`;
 
   if (key) {
     group.dataset.account = key;
 
-    const header = document.createElement("div");
+    const header = createDiv();
     header.className = `${CLS}-account-header`;
     header.textContent = key;
 
@@ -27,7 +27,7 @@ export function createAccountGroup(
     group.appendChild(header);
   }
 
-  const tasksContainer = document.createElement("div");
+  const tasksContainer = createDiv();
   tasksContainer.className = `${CLS}-account-tasks`;
 
   for (const task of tasks) {
