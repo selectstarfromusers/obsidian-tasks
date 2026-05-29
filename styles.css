@@ -305,10 +305,6 @@
 /* ============================================================
    COMPLETION ANIMATION
    ============================================================ */
-.ot-task-row.completing .ot-action {
-  text-decoration: line-through var(--text-muted);
-}
-
 .ot-task-row.completing {
   opacity: 0.4;
   transition: opacity 300ms ease;
